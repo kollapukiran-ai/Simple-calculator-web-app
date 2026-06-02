@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f4f7f6;
+        }
+
+        .calculator {
+            background-color: #171c28;
+            padding: 20px;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 320px;
+        }
+
+        .display {
+            width: 100%;
+            height: 80px;
+            background-color: transparent;
+            border: none;
+            outline: none;
+            text-align: right;
+            padding: 10px 15px;
+            font-size: 2.5rem;
+            color: #ffffff;
+            margin-bottom: 20px;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        button {
+            padding: 20px;
+            border-radius: 50%;
+            border: none;
+            outline: none;
+            font-size: 1.3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background-color: #22293a;
+            color: #ffffff;
+            aspect-ratio: 1;
+        }
+
+        button:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+
+        /* Operator Buttons (+, -, *, /) */
+        .operator {
+            color: #26e6a4;
+            background-color: #1c3535;
+        }
+
+        /* Clear and Delete Buttons */
+        .function {
+            color: #ff5e5e;
+            background-color: #3a2228;
+        }
+
+        /* Equals Button */
+        .equals {
+            background-color: #26e6a4;
+            color: #171c28;
+            border-radius: 40px;
+            grid-column: span 2;
+            aspect-ratio: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <input type="text" class="display" id="screen" readonly placeholder="0">
+        
+        <div class="buttons">
+            <button class="function" onclick="clearScreen()">C</button>
+            <button class="function" onclick="deleteLast()">DEL</button>
+            <button class="operator" onclick="appendValue('%')">%</button>
+            <button class="operator" onclick="appendValue('/')">/</button>
+            
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendValue('*')">&times;</button>
+            
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button class="operator" onclick="appendValue('-')">&minus;</button>
+            
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button class="operator" onclick="appendValue('+')">+</button>
+            
+            <button onclick="appendValue('0')">0</button>
+            <button onclick="appendValue('.')">.</button>
+            <button class="equals" onclick="calculate()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const screen = document.getElementById('screen');
+
+        // Append numbers or operators to the screen
+        function appendValue(value) {
+            if (screen.value === '0' && !isNaN(value)) {
+                screen.value = value;
+            } else {
+                screen.value += value;
+            }
+        }
+
+        // Clear the entire screen
+        function clearScreen() {
+            screen.value = '';
+        }
+
+        // Delete the last character entered
+        function deleteLast() {
+            screen.value = screen.value.slice(0, -1);
+        }
+
+        // Evaluate the mathematical expression safely
+        function calculate() {
+            try {
+                // If screen is empty, do nothing
+                if (screen.value === '') return;
+                
+                // Using Function instead of eval for a safer execution environment
+                const result = new Function('return ' + screen.value)();
+                
+                // Handle decimals nicely (e.g., limit long floating numbers)
+                screen.value = Number(result.toFixed(8)).toString();
+            } catch (error) {
+                screen.value = 'Error';
+                setTimeout(clearScreen, 1500); // Clear error after 1.5 seconds
+            }
+        }
+    </script>
+
+</body>
+</html>
